@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleft Sentences - Interactive Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.6);
+        }
+
+        .section {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .theory-box {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e7ff 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            border-left: 5px solid #667eea;
+        }
+
+        .example {
+            background: #fff4e6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-style: italic;
+            border-left: 4px solid #ff9500;
+        }
+
+        .mindmap {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .mindmap-item {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .mindmap-item h3 {
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        .mindmap-item ul {
+            margin-left: 20px;
+        }
+
+        .mindmap-item li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .quiz-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .question-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #2d3436;
+            font-weight: 600;
+        }
+
+        .answer-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #dfe6e9;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: #f8f9fa;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .answer-btn.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .further-question {
+            background: linear-gradient(135deg, #a8e6cf 0%, #81c784 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .further-question h3 {
+            color: #1b5e20;
+            margin-bottom: 10px;
+        }
+
+        .further-question p {
+            color: #2e7d32;
+            line-height: 1.6;
+        }
+
+        .completion-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ Cleft Sentences ✨</h1>
+            <p class="subtitle">Master the Art of Emphasis in English</p>
+        </header>
+
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showSection('summary')">Summary</button>
+            <button class="nav-btn" onclick="showSection('mindmap')">Mindmap</button>
+            <button class="nav-btn" onclick="showSection('quiz')">Quiz</button>
+            <button class="nav-btn" onclick="showSection('further')">Further Learning</button>
+        </div>
+
+        <!-- SUMMARY SECTION -->
+        <div id="summary" class="section active">
+            <h2>📚 Summary</h2>
+            
+            <div class="theory-box">
+                <p><strong>What are Cleft Sentences?</strong> Cleft sentences are special grammatical structures used in English to emphasize particular pieces of information. The word "cleft" means "divided" or "split," which perfectly describes how these sentences work: they take a simple sentence and split it into two clauses to highlight specific information. This technique is especially useful in both spoken and written English when you want to draw attention to a particular element of your message.</p>
+            </div>
+
+            <div class="theory-box">
+                <p><strong>It-Cleft Sentences:</strong> The most common type begins with "It + be + emphasized element + relative clause." This structure puts the spotlight on the emphasized element by placing it immediately after the verb "to be." For example, instead of saying "Sarah won the competition," we can say "It was Sarah who won the competition" to emphasize that Sarah, specifically, was the winner. The "it" here has no real meaning—it's simply a grammatical tool to create the emphasis.</p>
+                <div class="example">Example: It was in Paris that I met my best friend. (emphasizes the location)</div>
+            </div>
+
+            <div class="theory-box">
+                <p><strong>Wh-Cleft Sentences:</strong> Also called "pseudo-cleft sentences," these begin with a wh-clause (what, where, when, who, etc.) followed by "be" and the emphasized information. This structure often feels more natural in speech and is particularly effective for contrasting information or correcting misunderstandings. For instance, "What I need is a good night's sleep" emphasizes the need for sleep over other things.</p>
+                <div class="example">Example: What surprised me most was his honesty. (emphasizes his honesty)</div>
+            </div>
+
+            <div class="theory-box">
+                <p><strong>Why Use Cleft Sentences?</strong> These structures serve multiple important functions in communication. They help speakers and writers focus attention on new or surprising information, correct misconceptions, create contrast between ideas, and add variety to sentence structure. In academic writing, they can highlight research findings or key arguments. In conversation, they help clarify misunderstandings and emphasize important points. Mastering cleft sentences makes your English sound more sophisticated and allows you to control what information stands out in your communication.</p>
+            </div>
+
+            <div class="theory-box">
+                <p><strong>Common Patterns and Variations:</strong> It-clefts can emphasize subjects (It was Tom who called), objects (It was a letter that he sent), time (It was yesterday that I saw her), or place (It was at the library where we studied). Wh-clefts can begin with various wh-words: "What I like is...", "Where I lived was...", "When I'm happiest is...", "The person who helped me was...". Both types can use different tenses of "be" (was, will be, has been) depending on the time reference. Understanding these patterns helps you construct cleft sentences correctly and use them flexibly in different contexts.</p>
+            </div>
+        </div>
+
+        <!-- MINDMAP SECTION -->
+        <div id="mindmap" class="section">
+            <h2>🗺️ Mindmap</h2>
+            
+            <div class="mindmap">
+                <div class="mindmap-item">
+                    <h3>🎯 Definition & Purpose</h3>
+                    <ul>
+                        <li><strong>Cleft = Split/Divided:</strong> Divides one sentence into two clauses</li>
+                        <li><strong>Purpose:</strong> To emphasize specific information</li>
+                        <li><strong>Effect:</strong> Makes communication clearer and more impactful</li>
+                        <li><strong>Usage:</strong> Both spoken and written English, formal and informal contexts</li>
+                    </ul>
+                </div>
+
+                <div class="mindmap-item">
+                    <h3>📌 It-Cleft Structure</h3>
+                    <ul>
+                        <li><strong>Pattern:</strong> It + be + emphasized element + relative clause</li>
+                        <li><strong>Relative pronouns used:</strong> who, that, where, when</li>
+                        <li><strong>Can emphasize:</strong> Subject, object, time, place, reason</li>
+                        <li><strong>Example:</strong> It was the music that made the party special</li>
+                        <li><strong>Note:</strong> "It" is a dummy subject with no real meaning</li>
+                    </ul>
+                </div>
+
+                <div class="mindmap-item">
+                    <h3>🔍 Wh-Cleft Structure</h3>
+                    <ul>
+                        <li><strong>Pattern:</strong> Wh-clause + be + emphasized information</li>
+                        <li><strong>Common starters:</strong> What, Where, When, Who, Why, How</li>
+                        <li><strong>Most common:</strong> "What..." clauses</li>
+                        <li><strong>Example:</strong> What I love about this city is the architecture</li>
+                        <li><strong>Alternative name:</strong> Pseudo-cleft sentences</li>
+                    </ul>
+                </div>
+
+                <div class="mindmap-item">
+                    <h3>💡 When to Use Cleft Sentences</h3>
+                    <ul>
+                        <li>To highlight new or surprising information</li>
+                        <li>To correct misconceptions or misunderstandings</li>
+                        <li>To create contrast between different pieces of information</li>
+                        <li>To answer questions with specific emphasis</li>
+                        <li>To add sophistication and variety to your language</li>
+                        <li>In academic writing to emphasize key findings</li>
+                    </ul>
+                </div>
+
+                <div class="mindmap-item">
+                    <h3>✅ Key Points to Remember</h3>
+                    <ul>
+                        <li>Cleft sentences are more common in formal contexts</li>
+                        <li>They can use different tenses: It was/is/will be, What was/is/will be</li>
+                        <li>It-clefts are more common than wh-clefts</li>
+                        <li>Overusing them can make writing sound unnatural</li>
+                        <li>The emphasized element comes in a prominent position</li>
+                        <li>They're particularly useful for spoken emphasis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ SECTION -->
+        <div id="quiz" class="section">
+            <h2>🎓 Quiz</h2>
+            
+            <div class="score-display">
+                Score: <span id="score">0</span> / 10
+            </div>
+
+            <div class="quiz-container" id="quizContainer">
+                <!-- Quiz questions will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- FURTHER LEARNING SECTION -->
+        <div id="further" class="section">
+            <h2>🚀 Further Learning</h2>
+            
+            <p style="margin-bottom: 30px; font-size: 1.1em; line-height: 1.8;">
+                Ready to take your skills to the next level? This advanced exercise will challenge you with more complex cleft sentence constructions. Complete the sentences by filling in the gaps!
+            </p>
+
+            <div class="score-display">
+                Score: <span id="advancedScore">0</span> / 10
+            </div>
+
+            <div class="quiz-container" id="advancedQuizContainer">
+                <!-- Advanced fill-in-the-gap questions will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const advancedQuizData = [
+            {
+                question: "_______ makes this restaurant special is the authentic Italian cuisine.",
+                answers: ["What", "It", "That", "Which"],
+                correct: 0,
+                feedback: {
+                    correct: "Perfect! 'What' is the correct choice to begin this wh-cleft sentence, emphasizing what makes the restaurant special.",
+                    incorrect: "Not quite. For wh-cleft sentences that emphasize the subject or object, we use 'What' at the beginning: 'What makes this restaurant special is...'"
+                }
+            },
+            {
+                question: "It was the lack of preparation _______ caused the project to fail.",
+                answers: ["which", "what", "that", "who"],
+                correct: 2,
+                feedback: {
+                    correct: "Excellent! 'That' is the correct relative pronoun to use in it-clefts when emphasizing a thing or reason.",
+                    incorrect: "Remember: in it-cleft sentences, we use 'that' when the emphasized element is a thing, concept, or reason. 'Who' is only for people."
+                }
+            },
+            {
+                question: "_______ I admire most about her is her determination to succeed.",
+                answers: ["It", "That", "What", "The thing"],
+                correct: 2,
+                feedback: {
+                    correct: "Great work! 'What' correctly starts this wh-cleft sentence to emphasize the quality you admire.",
+                    incorrect: "This is a wh-cleft sentence emphasizing what you admire. The correct beginning is 'What,' not 'It' or 'That.'"
+                }
+            },
+            {
+                question: "It _______ in 1969 that humans first landed on the moon.",
+                answers: ["is", "was", "has been", "will be"],
+                correct: 1,
+                feedback: {
+                    correct: "Perfect! 'Was' is correct because the moon landing happened in the past (1969). The tense of 'be' matches the time reference.",
+                    incorrect: "Remember: the tense of the verb 'be' in a cleft sentence should match the time reference. Since 1969 is in the past, we need 'was.'"
+                }
+            },
+            {
+                question: "_______ happened next was completely unexpected by everyone involved.",
+                answers: ["It", "What", "That", "The thing that"],
+                correct: 1,
+                feedback: {
+                    correct: "Exactly right! 'What' introduces this wh-cleft sentence, emphasizing the unexpected nature of what happened.",
+                    incorrect: "For wh-cleft sentences emphasizing what happened or what occurred, we use 'What' at the beginning, not 'It' or 'That.'"
+                }
+            },
+            {
+                question: "It wasn't the price _______ bothered me, but the poor quality of service.",
+                answers: ["what", "that", "who", "which"],
+                correct: 1,
+                feedback: {
+                    correct: "Well done! 'That' is the appropriate relative pronoun in negative it-cleft sentences when referring to things.",
+                    incorrect: "In it-cleft sentences (even negative ones), we use 'that' for things and concepts, not 'what' or 'who.'"
+                }
+            },
+            {
+                question: "The reason _______ I'm calling is to apologize for yesterday's misunderstanding.",
+                answers: ["that", "why", "which", "what"],
+                correct: 1,
+                feedback: {
+                    correct: "Perfect! 'Why' is correct after 'The reason' in this type of cleft construction emphasizing the reason.",
+                    incorrect: "When using 'The reason' in a cleft structure, we follow it with 'why,' not 'that' or 'what.' Example: 'The reason why I left...'"
+                }
+            },
+            {
+                question: "It _______ the students who complained about the new policy, not the teachers.",
+                answers: ["was", "were", "is", "are"],
+                correct: 1,
+                feedback: {
+                    correct: "Excellent! Although 'it' is singular, we use 'were' because the emphasized element 'the students' is plural. This is an exception in formal English.",
+                    incorrect: "Tricky one! In formal English, when the emphasized element is plural (the students), we can use 'were' to agree with it, even though 'it' is singular."
+                }
+            },
+            {
+                question: "_______ concerns me most is not the cost but the environmental impact.",
+                answers: ["It", "What", "That", "The thing"],
+                correct: 1,
+                feedback: {
+                    correct: "Great! 'What' correctly begins this wh-cleft emphasizing your main concern, creating a contrast with secondary concerns.",
+                    incorrect: "This wh-cleft sentence needs 'What' at the beginning to emphasize what concerns you: 'What concerns me most is...'"
+                }
+            },
+            {
+                question: "It was only after the meeting _______ I realized my mistake.",
+                answers: ["that", "when", "which", "what"],
+                correct: 0,
+                feedback: {
+                    correct: "Perfect! 'That' is the standard choice in it-cleft sentences, even when emphasizing a time expression like 'after the meeting.'",
+                    incorrect: "In it-cleft sentences, we typically use 'that' as the relative pronoun, even when emphasizing time. 'When' is less common and more informal."
+                }
+            }
+        ];
+
+        const quizData = [
+            {
+                question: "What is the primary purpose of using cleft sentences?",
+                answers: [
+                    "To make sentences longer and more complex",
+                    "To emphasize specific information in a sentence",
+                    "To avoid using simple sentence structures",
+                    "To demonstrate advanced vocabulary knowledge"
+                ],
+                correct: 1,
+                feedback: {
+                    correct: "Excellent! Cleft sentences are specifically designed to emphasize particular pieces of information by splitting a simple sentence into two clauses.",
+                    incorrect: "Not quite. While cleft sentences may be more complex, their main purpose is to emphasize specific information, not just to add length or complexity."
+                }
+            },
+            {
+                question: "Which of the following is an example of an it-cleft sentence?",
+                answers: [
+                    "Sarah won the competition yesterday.",
+                    "It was Sarah who won the competition.",
+                    "What Sarah won was the competition.",
+                    "Sarah, who won the competition, celebrated."
+                ],
+                correct: 1,
+                feedback: {
+                    correct: "Perfect! 'It was Sarah who won the competition' is a classic it-cleft structure: It + be + emphasized element + relative clause.",
+                    incorrect: "That's not correct. An it-cleft begins with 'It + be + emphasized element + relative clause.' Look for the pattern starting with 'It was...'"
+                }
+            },
+            {
+                question: "In the sentence 'What I need is a vacation,' what type of cleft sentence is this?",
+                answers: [
+                    "It-cleft sentence",
+                    "Wh-cleft sentence (pseudo-cleft)",
+                    "Relative clause",
+                    "Simple sentence with emphasis"
+                ],
+                correct: 1,
+                feedback: {
+                    correct: "Exactly right! This is a wh-cleft (or pseudo-cleft) sentence because it starts with a wh-clause ('What I need') followed by 'be' and the emphasized information.",
+                    incorrect: "Not quite. This sentence begins with 'What,' making it a wh-cleft sentence (also called a pseudo-cleft), not an it-cleft."
+                }
+            },
+            {
+                question: "Which element is being emphasized in: 'It was in London that they met'?",
+                answers: [
+                    "The subject (they)",
+                    "The action (met)",
+                    "The location (London)",
+                    "The time (when they met)"
+                ],
+                correct: 2,
+                feedback: {
+                    correct: "Great job! The cleft structure places 'in London' immediately after 'It was,' emphasizing the location where they met.",
+                    incorrect: "Not correct. Look at what comes directly after 'It was' — that's the emphasized element. In this case, it's the location 'in London.'"
+                }
+            },
+            {
+                question: "Complete the wh-cleft: '_____ surprised me was his generosity.'",
+                answers: [
+                    "It",
+                    "That",
+                    "What",
+                    "Which"
+                ],
+                correct: 2,
+                feedback: {
+                    correct: "Perfect! 'What' is the most common way to begin a wh-cleft sentence, creating the pattern 'What + clause + be + emphasized element.'",
+                    incorrect: "That's not right. Wh-cleft sentences typically begin with 'What' when emphasizing the subject or object of the sentence."
+                }
+            },
+            {
+                question: "Why might a speaker use a cleft sentence in conversation?",
+                answers: [
+                    "To confuse the listener with complex grammar",
+                    "To show off their knowledge of English grammar",
+                    "To correct a misunderstanding or emphasize a key point",
+                    "To make the conversation last longer"
+                ],
+                correct: 2,
+                feedback: {
+                    correct: "Absolutely! Cleft sentences are practical communication tools used to clarify, correct, or emphasize important information in conversation.",
+                    incorrect: "Not quite. Cleft sentences serve a real communicative purpose: they help correct misunderstandings and emphasize key information effectively."
+                }
+            },
+            {
+                question: "Which sentence correctly transforms 'John broke the window' into an it-cleft emphasizing John?",
+                answers: [
+                    "It was the window that John broke.",
+                    "It was John who broke the window.",
+                    "What John broke was the window.",
+                    "The window was broken by John."
+                ],
+                correct: 1,
+                feedback: {
+                    correct: "Excellent! 'It was John who broke the window' correctly emphasizes John as the subject using the it-cleft structure.",
+                    incorrect: "Not correct. To emphasize John using an it-cleft, we need: 'It was John who broke the window.' This places John in the emphasized position."
+                }
+            },
+            {
+                question: "In academic writing, cleft sentences are often used to:",
+                answers: [
+                    "Make the writing more informal and conversational",
+                    "Avoid using the passive voice",
+                    "Highlight key findings or important arguments",
+                    "Meet minimum word count requirements"
+                ],
+                correct: 2,
+                feedback: {
+                    correct: "Exactly! In academic contexts, cleft sentences effectively highlight important findings, arguments, or key points that the writer wants to emphasize.",
+                    incorrect: "That's not the main reason. Academic writers use cleft sentences strategically to emphasize key findings and important arguments."
+                }
+            },
+            {
+                question: "Which of these is NOT a correct cleft sentence?",
+                answers: [
+                    "It was yesterday when I saw her.",
+                    "What I like about you is your honesty.",
+                    "It was a book that he gave me.",
+                    "It were the students who complained."
+                ],
+                correct: 3,
+                feedback: {
+                    correct: "Well spotted! 'It were' is grammatically incorrect. It should be 'It was' — the verb 'be' in it-clefts doesn't agree with the emphasized element.",
+                    incorrect: "Look more carefully. One sentence has a grammatical error with the verb 'be.' Remember, in it-clefts, we use 'it was/is,' not 'it were.'"
+                }
+            },
+            {
+                question: "What does the 'it' represent in an it-cleft sentence like 'It was Maria who called'?",
+                answers: [
+                    "It refers to Maria",
+                    "It refers to the phone call",
+                    "It is a dummy subject with no real meaning",
+                    "It refers to the time when Maria called"
+                ],
+                correct: 2,
+                feedback: {
+                    correct: "Perfect understanding! The 'it' in it-cleft sentences is a grammatical placeholder (dummy subject) that has no actual meaning or reference.",
+                    incorrect: "Not quite right. The 'it' in it-cleft sentences doesn't refer to anything specific — it's a 'dummy subject' used only to create the cleft structure."
+                }
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let currentAdvancedQuestion = 0;
+        let advancedScore = 0;
+        let advancedAnswered = false;
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Initialize advanced quiz when Further Learning section is opened
+            if (sectionId === 'further' && currentAdvancedQuestion === 0 && advancedScore === 0) {
+                displayAdvancedQuestion();
+            }
+        }
+
+        function displayQuestion() {
+            const container = document.getElementById('quizContainer');
+            
+            if (currentQuestion >= quizData.length) {
+                container.innerHTML = `
+                    <div class="completion-message">
+                        <h2>🎉 Quiz Completed! 🎉</h2>
+                        <p style="margin-top: 20px; font-size: 1.3em;">Your final score: ${score} / ${quizData.length}</p>
+                        <p style="margin-top: 15px; font-size: 1.1em;">
+                            ${score >= 8 ? 'Outstanding! You have an excellent grasp of cleft sentences!' : 
+                              score >= 6 ? 'Good work! You understand the basics well. Review the summary for even better mastery!' :
+                              'Keep practicing! Review the theory and try again to improve your understanding.'}
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = quizData[currentQuestion];
+            answered = false;
+
+            let html = `
+                <div class="question-box">
+                    <div class="question-text">Question ${currentQuestion + 1} of ${quizData.length}: ${q.question}</div>
+            `;
+
+            q.answers.forEach((answer, index) => {
+                html += `
+                    <button class="answer-btn" onclick="checkAnswer(${index})">
+                        ${String.fromCharCode(65 + index)}. ${answer}
+                    </button>
+                `;
+            });
+
+            html += `<div id="feedback"></div>`;
+            html += `</div>`;
+
+            container.innerHTML = html;
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const q = quizData[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+            const feedbackDiv = document.getElementById('feedback');
+            
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === q.correct) {
+                    btn.classList.add('correct');
+                }
+                if (index === selectedIndex && index !== q.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            const isCorrect = selectedIndex === q.correct;
+            if (isCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+                feedbackDiv.className = 'feedback correct';
+                feedbackDiv.textContent = '✓ ' + q.feedback.correct;
+            } else {
+                feedbackDiv.className = 'feedback incorrect';
+                feedbackDiv.textContent = '✗ ' + q.feedback.incorrect;
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'next-btn';
+            nextBtn.textContent = currentQuestion < quizData.length - 1 ? 'Next Question →' : 'See Final Results';
+            nextBtn.onclick = () => {
+                currentQuestion++;
+                displayQuestion();
+            };
+            feedbackDiv.appendChild(nextBtn);
+        }
+
+        // Initialize quiz when page loads
+        displayQuestion();
+
+        // Advanced Quiz Functions
+        function displayAdvancedQuestion() {
+            const container = document.getElementById('advancedQuizContainer');
+            
+            if (currentAdvancedQuestion >= advancedQuizData.length) {
+                container.innerHTML = `
+                    <div class="completion-message">
+                        <h2>🎉 Advanced Exercise Completed! 🎉</h2>
+                        <p style="margin-top: 20px; font-size: 1.3em;">Your final score: ${advancedScore} / ${advancedQuizData.length}</p>
+                        <p style="margin-top: 15px; font-size: 1.1em;">
+                            ${advancedScore >= 8 ? 'Outstanding! You have mastered complex cleft sentence structures!' : 
+                              advancedScore >= 6 ? 'Well done! You have a solid understanding. Review any mistakes to perfect your skills!' :
+                              'Good effort! Review the theory and examples, then try again to improve your mastery.'}
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = advancedQuizData[currentAdvancedQuestion];
+            advancedAnswered = false;
+
+            let html = `
+                <div class="question-box">
+                    <div class="question-text">Question ${currentAdvancedQuestion + 1} of ${advancedQuizData.length}</div>
+                    <div style="font-size: 1.2em; margin: 20px 0; padding: 20px; background: #f8f9fa; border-radius: 10px; line-height: 2;">
+                        ${q.question}
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #2d3436;">Choose the correct answer:</label>
+            `;
+
+            q.answers.forEach((answer, index) => {
+                html += `
+                    <button class="answer-btn" onclick="checkAdvancedAnswer(${index})">
+                        ${answer}
+                    </button>
+                `;
+            });
+
+            html += `
+                    </div>
+                    <div id="advancedFeedback"></div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function checkAdvancedAnswer(selectedIndex) {
+            if (advancedAnswered) return;
+            
+            advancedAnswered = true;
+            const q = advancedQuizData[currentAdvancedQuestion];
+            const buttons = document.querySelectorAll('#advancedQuizContainer .answer-btn');
+            const feedbackDiv = document.getElementById('advancedFeedback');
+            
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === q.correct) {
+                    btn.classList.add('correct');
+                }
+                if (index === selectedIndex && index !== q.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            const isCorrect = selectedIndex === q.correct;
+            if (isCorrect) {
+                advancedScore++;
+                document.getElementById('advancedScore').textContent = advancedScore;
+                feedbackDiv.className = 'feedback correct';
+                feedbackDiv.textContent = '✓ ' + q.feedback.correct;
+            } else {
+                feedbackDiv.className = 'feedback incorrect';
+                feedbackDiv.textContent = '✗ ' + q.feedback.incorrect;
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'next-btn';
+            nextBtn.textContent = currentAdvancedQuestion < advancedQuizData.length - 1 ? 'Next Question →' : 'See Final Results';
+            nextBtn.onclick = () => {
+                currentAdvancedQuestion++;
+                displayAdvancedQuestion();
+            };
+            feedbackDiv.appendChild(nextBtn);
+        }
+    </script>
+</body>
+</html>
